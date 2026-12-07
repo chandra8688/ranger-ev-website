@@ -16,6 +16,25 @@ import { outletFaqs } from '../data/faqs';
 import { amenityIcon } from '../components/amenityIcons';
 import { trackEvent } from '../lib/analytics';
 import { BASE_URL } from '../config';
+import useMotion, { attachTilt } from '../lib/useMotion';
+
+function outletMotion(gsap, ScrollTrigger, root) {
+  const q = (s) => root.querySelector(s);
+  const qa = (s) => [...root.querySelectorAll(s)];
+  const cleanups = [];
+  const mm = gsap.matchMedia();
+  mm.add('(min-width: 900px)', () => {
+    // Hero image drifts back in depth as you scroll.
+    gsap.to(q('.page-hero__media'), { yPercent: 18, scale: 1.08, ease: 'none', scrollTrigger: { trigger: q('.page-hero'), start: 'top top', end: 'bottom top', scrub: 0.6 } });
+    gsap.to(q('.page-hero .container'), { yPercent: -20, opacity: 0.2, ease: 'none', scrollTrigger: { trigger: q('.page-hero'), start: 'top top', end: 'bottom top', scrub: 0.6 } });
+    // Gallery tiles flip up from the table.
+    gsap.from(qa('.gallery__item'), { rotateX: 55, z: -200, y: 40, opacity: 0, stagger: 0.06, ease: 'power3.out', scrollTrigger: { trigger: q('.gallery'), start: 'top 90%', end: 'top 40%', scrub: 0.8 } });
+    // Price card swings toward the viewer.
+    gsap.from(q('.price-card'), { rotateY: -25, z: -120, opacity: 0.3, ease: 'none', scrollTrigger: { trigger: q('.price-card'), start: 'top 100%', end: 'top 60%', scrub: 0.8 } });
+    qa('.gallery__item').forEach((el) => cleanups.push(attachTilt(el, { max: 10 })));
+  });
+  return () => { cleanups.forEach((fn) => fn()); mm.revert(); };
+}
 
 const WhatsAppGlyph = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -24,6 +43,7 @@ const WhatsAppGlyph = () => (
 );
 
 export default function OutletDetail() {
+  const motionRef = useMotion(outletMotion);
   const { id } = useParams();
   const outlet = getOutletById(id);
 
@@ -50,7 +70,7 @@ export default function OutletDetail() {
   ];
 
   return (
-    <div className="page">
+    <div className="page scene-3d-host" ref={motionRef}>
       <SEO
         title={meta.title}
         description={meta.description}
@@ -119,7 +139,7 @@ export default function OutletDetail() {
               </Reveal>
             </div>
 
-            <aside className="stack" style={{ '--stack': '1.5rem', position: 'sticky', top: 'calc(var(--nav-h) + 1.5rem)' }} aria-label="Pricing and location">
+            <aside className="stack scene-3d" style={{ '--stack': '1.5rem', position: 'sticky', top: 'calc(var(--nav-h) + 1.5rem)' }} aria-label="Pricing and location">
               <div className="price-card">
                 <p className="eyebrow eyebrow--plain" style={{ marginBottom: '0.75rem' }}>Charging tariff</p>
                 <p className="price-card__value">₹{outlet.specs.tariffPerKwh}<span>/ kWh</span></p>
