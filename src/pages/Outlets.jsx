@@ -7,12 +7,36 @@ import Picture from '../components/Picture';
 import Reveal from '../components/Reveal';
 import { outletsData, directionsUrl } from '../data/outlets';
 import { trackEvent } from '../lib/analytics';
+import useMotion, { attachTilt } from '../lib/useMotion';
+
+function outletsMotion(gsap, ScrollTrigger, root) {
+  const q = (s) => root.querySelector(s);
+  const qa = (s) => [...root.querySelectorAll(s)];
+  const cleanups = [];
+  const mm = gsap.matchMedia();
+  mm.add('(min-width: 900px)', () => {
+    gsap.from([q('.page-hero .eyebrow'), q('.page-hero h1'), q('.page-hero .lead')], { z: -400, rotateX: 50, y: 60, opacity: 0, duration: 1.2, stagger: 0.1, ease: 'expo.out', delay: 0.1, clearProps: 'all' });
+    gsap.to(q('.page-hero .container'), { yPercent: -40, rotateX: 25, z: -200, opacity: 0, ease: 'none', scrollTrigger: { trigger: q('.page-hero'), start: 'top top', end: 'bottom top', scrub: 0.6 } });
+    // Outlet card swings open like a door.
+    qa('.outlet-card').forEach((card) => {
+      gsap.from(card, { rotateY: -40, rotateX: 12, z: -500, x: -160, opacity: 0, duration: 1.4, ease: 'expo.out', delay: 0.35 });
+      gsap.from(card.querySelector('.outlet-card__media img'), { scale: 1.4, duration: 1.8, ease: 'expo.out', delay: 0.35 });
+      cleanups.push(attachTilt(card.querySelector('.outlet-card__media'), { max: 14, scale: 1.12, glare: true }));
+    });
+    // Map rises from the floor.
+    gsap.from(q('.network-map'), { rotateX: 60, z: -500, y: 160, opacity: 0, ease: 'none', scrollTrigger: { trigger: q('.network-map'), start: 'top 100%', end: 'top 45%', scrub: 0.8 } });
+    gsap.from(q('.placeholder-card'), { rotateX: -70, z: -300, y: 80, opacity: 0, ease: 'none', scrollTrigger: { trigger: q('.placeholder-card'), start: 'top 100%', end: 'top 60%', scrub: 0.8 } });
+  });
+  return () => { cleanups.forEach((fn) => fn()); mm.revert(); };
+}
 
 const NetworkMap = lazy(() => import('../components/NetworkMap'));
 
 export default function Outlets() {
+  const motionRef = useMotion(outletsMotion);
+
   return (
-    <div className="page">
+    <div className="page page-3d" ref={motionRef}>
       <RouteSEO path="/outlets" />
       <PageHero
         eyebrow="Charging network"

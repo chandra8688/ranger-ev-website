@@ -39,7 +39,7 @@ export default function Gallery({ photos, label = 'Photo gallery' }) {
 
   return (
     <>
-      <ul className="gallery" aria-label={label}>
+      <ul className="gallery scene-3d" aria-label={label}>
         {photos.map((p, i) => (
           <li key={p.src} className="gallery__item">
             <button

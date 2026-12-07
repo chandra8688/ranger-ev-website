@@ -16,6 +16,28 @@ import { outletFaqs } from '../data/faqs';
 import { amenityIcon } from '../components/amenityIcons';
 import { trackEvent } from '../lib/analytics';
 import { BASE_URL } from '../config';
+import useMotion, { attachTilt } from '../lib/useMotion';
+
+function outletMotion(gsap, ScrollTrigger, root) {
+  const q = (s) => root.querySelector(s);
+  const qa = (s) => [...root.querySelectorAll(s)];
+  const cleanups = [];
+  const mm = gsap.matchMedia();
+  mm.add('(min-width: 900px)', () => {
+    // Hero image drifts back in depth as you scroll.
+    gsap.from(q('.page-hero__media'), { scale: 1.35, rotateY: -18, z: -200, opacity: 0, duration: 1.6, ease: 'expo.out' });
+    gsap.from([q('.page-hero .breadcrumb'), q('.page-hero h1'), q('.page-hero .lead'), q('.page-hero .cluster')], { z: -400, rotateX: 50, y: 60, opacity: 0, duration: 1.2, stagger: 0.1, ease: 'expo.out', delay: 0.15, clearProps: 'all' });
+    gsap.to(q('.page-hero__media'), { yPercent: 28, scale: 1.25, rotateY: 8, ease: 'none', scrollTrigger: { trigger: q('.page-hero'), start: 'top top', end: 'bottom top', scrub: 0.6 } });
+    gsap.to(q('.page-hero .container'), { yPercent: -40, rotateX: 25, z: -200, opacity: 0, ease: 'none', scrollTrigger: { trigger: q('.page-hero'), start: 'top top', end: 'bottom top', scrub: 0.6 } });
+    gsap.from(qa('.split-7-5 .card'), { rotateY: (i) => (i % 2 ? 30 : -30), z: -300, x: (i) => (i % 2 ? 80 : -80), opacity: 0, stagger: 0.1, ease: 'power3.out', scrollTrigger: { trigger: q('.split-7-5'), start: 'top 95%', end: 'top 40%', scrub: 0.8 } });
+    // Gallery tiles flip up from the table.
+    gsap.from(qa('.gallery__item'), { rotateX: 85, rotateY: (i) => (i % 2 ? 30 : -30), z: -500, y: 120, opacity: 0, stagger: 0.07, ease: 'back.out(1.3)', scrollTrigger: { trigger: q('.gallery'), start: 'top 95%', end: 'top 35%', scrub: 0.9 } });
+    // Price card swings toward the viewer.
+    gsap.from(q('.price-card'), { rotateY: -70, z: -350, x: 120, opacity: 0, ease: 'none', scrollTrigger: { trigger: q('.price-card'), start: 'top 100%', end: 'top 55%', scrub: 0.8 } });
+    qa('.gallery__item').forEach((el) => cleanups.push(attachTilt(el, { max: 18, scale: 1.12, glare: true })));
+  });
+  return () => { cleanups.forEach((fn) => fn()); mm.revert(); };
+}
 
 const WhatsAppGlyph = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -24,6 +46,7 @@ const WhatsAppGlyph = () => (
 );
 
 export default function OutletDetail() {
+  const motionRef = useMotion(outletMotion);
   const { id } = useParams();
   const outlet = getOutletById(id);
 
@@ -50,7 +73,7 @@ export default function OutletDetail() {
   ];
 
   return (
-    <div className="page">
+    <div className="page page-3d" ref={motionRef}>
       <SEO
         title={meta.title}
         description={meta.description}
@@ -119,7 +142,7 @@ export default function OutletDetail() {
               </Reveal>
             </div>
 
-            <aside className="stack" style={{ '--stack': '1.5rem', position: 'sticky', top: 'calc(var(--nav-h) + 1.5rem)' }} aria-label="Pricing and location">
+            <aside className="stack scene-3d" style={{ '--stack': '1.5rem', position: 'sticky', top: 'calc(var(--nav-h) + 1.5rem)' }} aria-label="Pricing and location">
               <div className="price-card">
                 <p className="eyebrow eyebrow--plain" style={{ marginBottom: '0.75rem' }}>Charging tariff</p>
                 <p className="price-card__value">₹{outlet.specs.tariffPerKwh}<span>/ kWh</span></p>
