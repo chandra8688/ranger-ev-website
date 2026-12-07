@@ -25,13 +25,16 @@ function outletMotion(gsap, ScrollTrigger, root) {
   const mm = gsap.matchMedia();
   mm.add('(min-width: 900px)', () => {
     // Hero image drifts back in depth as you scroll.
-    gsap.to(q('.page-hero__media'), { yPercent: 18, scale: 1.08, ease: 'none', scrollTrigger: { trigger: q('.page-hero'), start: 'top top', end: 'bottom top', scrub: 0.6 } });
-    gsap.to(q('.page-hero .container'), { yPercent: -20, opacity: 0.2, ease: 'none', scrollTrigger: { trigger: q('.page-hero'), start: 'top top', end: 'bottom top', scrub: 0.6 } });
+    gsap.from(q('.page-hero__media'), { scale: 1.35, rotateY: -18, z: -200, opacity: 0, duration: 1.6, ease: 'expo.out' });
+    gsap.from([q('.page-hero .breadcrumb'), q('.page-hero h1'), q('.page-hero .lead'), q('.page-hero .cluster')], { z: -400, rotateX: 50, y: 60, opacity: 0, duration: 1.2, stagger: 0.1, ease: 'expo.out', delay: 0.15, clearProps: 'all' });
+    gsap.to(q('.page-hero__media'), { yPercent: 28, scale: 1.25, rotateY: 8, ease: 'none', scrollTrigger: { trigger: q('.page-hero'), start: 'top top', end: 'bottom top', scrub: 0.6 } });
+    gsap.to(q('.page-hero .container'), { yPercent: -40, rotateX: 25, z: -200, opacity: 0, ease: 'none', scrollTrigger: { trigger: q('.page-hero'), start: 'top top', end: 'bottom top', scrub: 0.6 } });
+    gsap.from(qa('.split-7-5 .card'), { rotateY: (i) => (i % 2 ? 30 : -30), z: -300, x: (i) => (i % 2 ? 80 : -80), opacity: 0, stagger: 0.1, ease: 'power3.out', scrollTrigger: { trigger: q('.split-7-5'), start: 'top 95%', end: 'top 40%', scrub: 0.8 } });
     // Gallery tiles flip up from the table.
-    gsap.from(qa('.gallery__item'), { rotateX: 55, z: -200, y: 40, opacity: 0, stagger: 0.06, ease: 'power3.out', scrollTrigger: { trigger: q('.gallery'), start: 'top 90%', end: 'top 40%', scrub: 0.8 } });
+    gsap.from(qa('.gallery__item'), { rotateX: 85, rotateY: (i) => (i % 2 ? 30 : -30), z: -500, y: 120, opacity: 0, stagger: 0.07, ease: 'back.out(1.3)', scrollTrigger: { trigger: q('.gallery'), start: 'top 95%', end: 'top 35%', scrub: 0.9 } });
     // Price card swings toward the viewer.
-    gsap.from(q('.price-card'), { rotateY: -25, z: -120, opacity: 0.3, ease: 'none', scrollTrigger: { trigger: q('.price-card'), start: 'top 100%', end: 'top 60%', scrub: 0.8 } });
-    qa('.gallery__item').forEach((el) => cleanups.push(attachTilt(el, { max: 10 })));
+    gsap.from(q('.price-card'), { rotateY: -70, z: -350, x: 120, opacity: 0, ease: 'none', scrollTrigger: { trigger: q('.price-card'), start: 'top 100%', end: 'top 55%', scrub: 0.8 } });
+    qa('.gallery__item').forEach((el) => cleanups.push(attachTilt(el, { max: 18 })));
   });
   return () => { cleanups.forEach((fn) => fn()); mm.revert(); };
 }
@@ -70,7 +73,7 @@ export default function OutletDetail() {
   ];
 
   return (
-    <div className="page scene-3d-host" ref={motionRef}>
+    <div className="page page-3d" ref={motionRef}>
       <SEO
         title={meta.title}
         description={meta.description}

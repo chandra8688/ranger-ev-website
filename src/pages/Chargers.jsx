@@ -19,22 +19,26 @@ function chargersMotion(gsap, ScrollTrigger, root) {
     const stage = q('[data-m="hero-charger"]');
     const img = stage.querySelector('img');
     // Entrance: the charger turns to face you.
-    gsap.from(img, { rotateY: -70, scale: 0.85, opacity: 0, duration: 1.4, ease: 'power3.out', delay: 0.15 });
+    gsap.from(img, { rotateY: -85, scale: 0.55, z: -400, opacity: 0, duration: 2, ease: 'expo.out', delay: 0.1 });
+    gsap.from(q('.charger-glow'), { scale: 0.2, opacity: 0, duration: 1.8, ease: 'expo.out', delay: 0.3 });
+    gsap.from([q('.page-hero .eyebrow'), q('.page-hero h1'), q('.page-hero .lead'), q('.page-hero .cluster')], { z: -400, rotateX: 50, y: 60, opacity: 0, duration: 1.2, stagger: 0.1, ease: 'expo.out', delay: 0.2, clearProps: 'all' });
     // Scroll: it keeps turning as you leave the hero.
-    gsap.to(stage, { y: 80, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.6 } });
+    gsap.to(stage, { y: 160, rotateY: 65, scale: 0.85, opacity: 0.35, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.8 } });
     // Mouse: inspect it like an object on a turntable.
     const onMove = (e) => {
       const r = stage.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width - 0.5;
       const y = (e.clientY - r.top) / r.height - 0.5;
-      gsap.to(img, { rotateY: x * 26, rotateX: y * -10, duration: 1, ease: 'power3.out' });
+      gsap.to(img, { rotateY: x * 50, rotateX: y * -18, duration: 0.9, ease: 'power3.out' });
     };
     const onLeave = () => gsap.to(img, { rotateY: 0, rotateX: 0, duration: 1.2, ease: 'power3.out' });
     hero.addEventListener('pointermove', onMove);
     hero.addEventListener('pointerleave', onLeave);
     cleanups.push(() => { hero.removeEventListener('pointermove', onMove); hero.removeEventListener('pointerleave', onLeave); });
     // Feature cards rise from depth.
-    gsap.from(qa('.grid-4 .card'), { rotateX: 45, z: -180, y: 50, opacity: 0, stagger: 0.1, ease: 'power3.out', scrollTrigger: { trigger: q('.grid-4'), start: 'top 90%', end: 'top 50%', scrub: 0.8 } });
+    gsap.from(qa('.grid-4 .card'), { rotateX: 80, rotateY: (i) => [-25, -10, 10, 25][i % 4], z: -450, y: 120, opacity: 0, stagger: 0.12, ease: 'back.out(1.3)', scrollTrigger: { trigger: q('.grid-4'), start: 'top 95%', end: 'top 45%', scrub: 0.8 } });
+    gsap.from(q('#specs .card'), { rotateY: 60, z: -400, x: 160, opacity: 0, ease: 'none', scrollTrigger: { trigger: q('#specs'), start: 'top 90%', end: 'top 40%', scrub: 0.8 } });
+    gsap.from(q('.calc'), { rotateX: 45, z: -400, y: 120, opacity: 0, ease: 'none', scrollTrigger: { trigger: q('#estimate'), start: 'top 95%', end: 'top 45%', scrub: 0.8 } });
   });
   return () => { cleanups.forEach((fn) => fn()); mm.revert(); };
 }
@@ -46,7 +50,7 @@ export default function Chargers() {
   const tariff = outletsData[0].specs.tariffPerKwh;
 
   return (
-    <div className="page" ref={motionRef}>
+    <div className="page page-3d" ref={motionRef}>
       <RouteSEO path="/chargers" />
 
       <header className="page-hero">

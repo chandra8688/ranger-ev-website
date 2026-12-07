@@ -23,11 +23,20 @@ function homeMotion(gsap, ScrollTrigger, root) {
   qa('[data-count]').forEach((el) => countUp(gsap, el));
 
   mm.add('(min-width: 900px)', () => {
-    // 1. HERO — camera pushes into the highway while the headline lifts away.
-    gsap.timeline({ scrollTrigger: { trigger: q('.hero'), start: 'top top', end: 'bottom top', scrub: 0.6 } })
-      .to(q('.hero__media img'), { scale: 1.32, yPercent: 8, ease: 'none' }, 0)
-      .to(q('.hero__content'), { yPercent: -35, rotateX: 18, z: -120, opacity: 0, ease: 'none' }, 0)
-      .to(q('.hero .stats'), { yPercent: -60, opacity: 0, ease: 'none' }, 0.1);
+    // 1. HERO — entrance: headline, buttons and stats fly out of the screen at you.
+    gsap.from([q('.hero .eyebrow'), q('.hero h1'), q('.hero .lead'), q('.hero__actions')], {
+      z: -500, rotateX: 55, y: 80, opacity: 0, duration: 1.3, stagger: 0.12, ease: 'expo.out', delay: 0.1, clearProps: 'all',
+    });
+    gsap.from(qa('.hero .stat'), {
+      rotateX: -90, y: 60, opacity: 0, transformOrigin: '50% 100%', duration: 1.1, stagger: 0.09, ease: 'back.out(1.6)', delay: 0.55,
+    });
+
+    // Pinned camera push: the road rushes toward you, the headline tips back into the distance.
+    gsap.timeline({ scrollTrigger: { trigger: q('.hero'), start: 'top top', end: '+=85%', scrub: 0.7, pin: true, anticipatePin: 1 } })
+      .to(q('.hero__media img'), { scale: 1.75, yPercent: 14, rotateZ: -1.5, ease: 'none' }, 0)
+      .fromTo(q('.hero__media'), { filter: 'brightness(1) blur(0px)' }, { filter: 'brightness(0.6) blur(2px)', ease: 'none' }, 0.35)
+      .to(q('.hero__content'), { yPercent: -70, rotateX: 42, z: -420, opacity: 0, ease: 'none' }, 0)
+      .to(qa('.hero .stat'), { rotateX: 70, z: -260, yPercent: -120, opacity: 0, stagger: 0.04, ease: 'none' }, 0.05);
 
     // Mouse parallax on the hero layers.
     const hero = q('.hero');
@@ -36,8 +45,8 @@ function homeMotion(gsap, ScrollTrigger, root) {
     const onMove = (e) => {
       const x = e.clientX / window.innerWidth - 0.5;
       const y = e.clientY / window.innerHeight - 0.5;
-      gsap.to(bg, { x: x * -24, y: y * -16, duration: 1.2, ease: 'power3.out' });
-      gsap.to(fg, { x: x * 18, y: y * 10, rotateY: x * 5, rotateX: y * -4, duration: 1.2, ease: 'power3.out' });
+      gsap.to(bg, { x: x * -60, y: y * -36, rotateY: x * 4, rotateX: y * -3, duration: 1.1, ease: 'power3.out' });
+      gsap.to(fg, { x: x * 40, y: y * 22, rotateY: x * 12, rotateX: y * -9, duration: 1.1, ease: 'power3.out' });
     };
     hero.addEventListener('pointermove', onMove);
     cleanups.push(() => hero.removeEventListener('pointermove', onMove));
@@ -60,28 +69,38 @@ function homeMotion(gsap, ScrollTrigger, root) {
     });
 
     // 3. VISION — image swings in from 3D space.
-    gsap.fromTo(q('[data-m="vision-img"]'), { rotateY: -24, rotateX: 6, z: -160, opacity: 0.4 },
-      { rotateY: 0, rotateX: 0, z: 0, opacity: 1, ease: 'none', scrollTrigger: { trigger: q('[data-m="vision-img"]'), start: 'top 95%', end: 'center 55%', scrub: 0.8 } });
+    gsap.fromTo(q('[data-m="vision-img"]'), { rotateY: -55, rotateX: 14, z: -520, x: -120, scale: 0.8, opacity: 0.2 },
+      { rotateY: 0, rotateX: 0, z: 0, x: 0, scale: 1, opacity: 1, ease: 'none', scrollTrigger: { trigger: q('[data-m="vision-img"]'), start: 'top 100%', end: 'center 50%', scrub: 0.9 } });
+    gsap.to(q('[data-m="vision-img"] img'), { yPercent: -12, scale: 1.15, ease: 'none', scrollTrigger: { trigger: q('[data-m="vision-img"]'), start: 'top bottom', end: 'bottom top', scrub: true } });
 
     // 4. MOSAIC — tiles fly in from depth, staggered.
-    gsap.from(qa('.mosaic .photo'), {
-      rotateX: 40, z: -280, y: 80, opacity: 0, stagger: 0.12, ease: 'power3.out',
-      scrollTrigger: { trigger: q('.mosaic'), start: 'top 85%', end: 'top 30%', scrub: 0.8 },
+    const tiles = qa('.mosaic .photo');
+    gsap.from(tiles, {
+      rotateX: (i) => [75, 60, -60, 70, -70, 55][i % 6],
+      rotateY: (i) => [-30, 35, -35, 25, -25, 30][i % 6],
+      z: -700, y: 200, opacity: 0, stagger: 0.14, ease: 'power3.out',
+      scrollTrigger: { trigger: q('.mosaic'), start: 'top 95%', end: 'top 25%', scrub: 0.9 },
     });
+    tiles.forEach((t, i) => gsap.to(t.querySelector('img'), {
+      yPercent: [-10, -18, -6, -14, -8, -16][i % 6], ease: 'none',
+      scrollTrigger: { trigger: t, start: 'top bottom', end: 'bottom top', scrub: true },
+    }));
 
     // 5. STEPS — each step tips forward into place.
     gsap.from(qa('.steps .step'), {
-      rotateX: -60, y: 60, opacity: 0, transformOrigin: '50% 0%', stagger: 0.18, ease: 'power2.out',
+      rotateX: -100, z: -200, y: 90, opacity: 0, transformOrigin: '50% 0%', stagger: 0.2, ease: 'back.out(1.4)',
       scrollTrigger: { trigger: q('.steps'), start: 'top 85%', end: 'top 45%', scrub: 0.8 },
     });
 
     // 6. CHARGER — turns toward the viewer while its glow ring grows.
     gsap.timeline({ scrollTrigger: { trigger: q('[data-m="charger"]'), start: 'top 90%', end: 'center 50%', scrub: 0.8 } })
-      .fromTo(q('[data-m="charger"] img'), { rotateY: -55, scale: 0.78, y: 60 }, { rotateY: 0, scale: 1, y: 0, ease: 'none' }, 0)
+      .fromTo(q('[data-m="charger"] img'), { rotateY: -85, scale: 0.6, y: 140, z: -300 }, { rotateY: 0, scale: 1, y: 0, z: 0, ease: 'none' }, 0)
       .fromTo(q('.charger-glow'), { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, ease: 'none' }, 0);
 
-    // 7. Cards tilt toward the mouse.
-    qa('[data-tilt]').forEach((el) => cleanups.push(attachTilt(el, { max: 6 })));
+    gsap.to(q('[data-m="charger"] img'), { rotateY: 28, y: -40, ease: 'none', scrollTrigger: { trigger: q('[data-m="charger"]'), start: 'center 50%', end: 'bottom top', scrub: 0.8 } });
+
+    // 7. Images tilt toward the mouse with a moving light glare.
+    qa('[data-tilt]').forEach((el) => cleanups.push(attachTilt(el, { max: 16 })));
   });
 
   mm.add('(max-width: 899px)', () => {

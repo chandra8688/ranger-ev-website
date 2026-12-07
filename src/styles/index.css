@@ -1019,3 +1019,16 @@ html.motion-on { scroll-behavior: auto; } /* GSAP pins need instant scroll resto
 @media (prefers-reduced-motion: reduce) {
   .journey__path { filter: none; }
 }
+.tilt-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: screen;
+  border-radius: inherit;
+  transition: opacity 0.35s ease;
+}
+.gallery__item { overflow: hidden; }
+/* Per-section perspective so the vanishing point stays near what's on screen. */
+.page-3d > section, .page-3d > header { perspective: 1400px; }
