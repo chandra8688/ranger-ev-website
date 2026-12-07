@@ -8,6 +8,9 @@ export default defineConfig({
     host: true,
   },
   build: {
+    // Never inline fonts as data: URIs — the Content-Security-Policy
+    // (font-src 'self') blocks them. Other small assets may still inline.
+    assetsInlineLimit: (file) => (/\.(woff2?|ttf|otf)$/.test(file) ? false : undefined),
     rollupOptions: {
       output: {
         // Match by path so react-dom/client and individual lucide icon
