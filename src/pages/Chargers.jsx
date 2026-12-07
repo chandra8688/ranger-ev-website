@@ -7,50 +7,14 @@ import ChargeCalculator from '../components/ChargeCalculator';
 import Reveal from '../components/Reveal';
 import { chargerDetails } from '../data/chargers';
 import { outletsData } from '../data/outlets';
-import useMotion from '../lib/useMotion';
-
-function chargersMotion(gsap, ScrollTrigger, root) {
-  const q = (s) => root.querySelector(s);
-  const qa = (s) => [...root.querySelectorAll(s)];
-  const mm = gsap.matchMedia();
-  const cleanups = [];
-  mm.add('(min-width: 900px)', () => {
-    const hero = q('.page-hero');
-    const stage = q('[data-m="hero-charger"]');
-    const img = stage.querySelector('img');
-    // Entrance: the charger turns to face you.
-    gsap.from(img, { rotateY: -85, scale: 0.55, z: -400, opacity: 0, duration: 2, ease: 'expo.out', delay: 0.1 });
-    gsap.from(q('.charger-glow'), { scale: 0.2, opacity: 0, duration: 1.8, ease: 'expo.out', delay: 0.3 });
-    gsap.from([q('.page-hero .eyebrow'), q('.page-hero h1'), q('.page-hero .lead'), q('.page-hero .cluster')], { z: -400, rotateX: 50, y: 60, opacity: 0, duration: 1.2, stagger: 0.1, ease: 'expo.out', delay: 0.2, clearProps: 'all' });
-    // Scroll: it keeps turning as you leave the hero.
-    gsap.to(stage, { y: 160, rotateY: 65, scale: 0.85, opacity: 0.35, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.8 } });
-    // Mouse: inspect it like an object on a turntable.
-    const onMove = (e) => {
-      const r = stage.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width - 0.5;
-      const y = (e.clientY - r.top) / r.height - 0.5;
-      gsap.to(img, { rotateY: x * 50, rotateX: y * -18, duration: 0.9, ease: 'power3.out' });
-    };
-    const onLeave = () => gsap.to(img, { rotateY: 0, rotateX: 0, duration: 1.2, ease: 'power3.out' });
-    hero.addEventListener('pointermove', onMove);
-    hero.addEventListener('pointerleave', onLeave);
-    cleanups.push(() => { hero.removeEventListener('pointermove', onMove); hero.removeEventListener('pointerleave', onLeave); });
-    // Feature cards rise from depth.
-    gsap.from(qa('.grid-4 .card'), { rotateX: 80, rotateY: (i) => [-25, -10, 10, 25][i % 4], z: -450, y: 120, opacity: 0, stagger: 0.12, ease: 'back.out(1.3)', scrollTrigger: { trigger: q('.grid-4'), start: 'top 95%', end: 'top 45%', scrub: 0.8 } });
-    gsap.from(q('#specs .card'), { rotateY: 60, z: -400, x: 160, opacity: 0, ease: 'none', scrollTrigger: { trigger: q('#specs'), start: 'top 90%', end: 'top 40%', scrub: 0.8 } });
-    gsap.from(q('.calc'), { rotateX: 45, z: -400, y: 120, opacity: 0, ease: 'none', scrollTrigger: { trigger: q('#estimate'), start: 'top 95%', end: 'top 45%', scrub: 0.8 } });
-  });
-  return () => { cleanups.forEach((fn) => fn()); mm.revert(); };
-}
 
 const FEATURE_ICONS = [Zap, Cable, CheckCircle2, Car];
 
 export default function Chargers() {
-  const motionRef = useMotion(chargersMotion);
   const tariff = outletsData[0].specs.tariffPerKwh;
 
   return (
-    <div className="page page-3d" ref={motionRef}>
+    <div className="page">
       <RouteSEO path="/chargers" />
 
       <header className="page-hero">
@@ -67,17 +31,14 @@ export default function Chargers() {
                 <a href="#specs" className="btn btn--secondary">Full specifications</a>
               </div>
             </div>
-            <div className="charger-stage scene-3d" data-m="hero-charger">
-              <span className="charger-glow" aria-hidden="true" style={{ opacity: 1 }} />
-              <img
-                src="/images/chargers/charger_asthetic_transparent.webp"
-                width="961"
-                height="952"
-                alt="RANGER 60 kW DC fast charger with two CCS2 charging guns"
-                fetchPriority="high"
-                style={{ maxHeight: 560, width: 'auto', marginInline: 'auto' }}
-              />
-            </div>
+            <img
+              src="/images/chargers/charger_asthetic_transparent.webp"
+              width="961"
+              height="952"
+              alt="RANGER 60 kW DC fast charger with two CCS2 charging guns"
+              fetchPriority="high"
+              style={{ maxHeight: 560, width: 'auto', marginInline: 'auto' }}
+            />
           </div>
         </div>
       </header>
@@ -86,7 +47,7 @@ export default function Chargers() {
 
       <section className="section">
         <div className="container">
-          <div className="grid-4 scene-3d">
+          <div className="grid-4">
             {chargerDetails.confirmedFeatures.map((f, i) => {
               const Icon = FEATURE_ICONS[i] ?? Zap;
               return (

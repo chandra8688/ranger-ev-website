@@ -21,7 +21,7 @@ function outletsMotion(gsap, ScrollTrigger, root) {
     qa('.outlet-card').forEach((card) => {
       gsap.from(card, { rotateY: -40, rotateX: 12, z: -500, x: -160, opacity: 0, duration: 1.4, ease: 'expo.out', delay: 0.35 });
       gsap.from(card.querySelector('.outlet-card__media img'), { scale: 1.4, duration: 1.8, ease: 'expo.out', delay: 0.35 });
-      cleanups.push(attachTilt(card.querySelector('.outlet-card__media'), { max: 14 }));
+      cleanups.push(attachTilt(card.querySelector('.outlet-card__media'), { max: 14, scale: 1.12, glare: true }));
     });
     // Map rises from the floor.
     gsap.from(q('.network-map'), { rotateX: 60, z: -500, y: 160, opacity: 0, ease: 'none', scrollTrigger: { trigger: q('.network-map'), start: 'top 100%', end: 'top 45%', scrub: 0.8 } });

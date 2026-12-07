@@ -55,24 +55,27 @@ export default function useMotion(setup) {
  * Listens on `el` but moves the image inside it, so it never fights the
  * scroll animations that transform `el` itself.
  */
-export function attachTilt(el, { max = 8, perspective = 900 } = {}) {
+export function attachTilt(el, { max = 8, perspective = 900, scale = 1.08, glare: withGlare = false } = {}) {
   if (!el || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return () => {};
   const target = el.querySelector('picture, img') || el;
   target.style.transition = 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)';
-  // Moving light glare that follows the pointer.
-  const glare = document.createElement('span');
-  glare.className = 'tilt-glare';
-  glare.setAttribute('aria-hidden', 'true');
-  el.appendChild(glare);
+  // Optional moving light glare that follows the pointer.
+  const glare = withGlare ? document.createElement('span') : null;
+  if (glare) {
+    glare.className = 'tilt-glare';
+    glare.setAttribute('aria-hidden', 'true');
+    el.appendChild(glare);
+  }
   const onMove = (e) => {
     const r = el.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width - 0.5;
     const y = (e.clientY - r.top) / r.height - 0.5;
-    target.style.transform = `perspective(${perspective}px) rotateX(${(-y * max).toFixed(2)}deg) rotateY(${(x * max).toFixed(2)}deg) scale(1.12)`;
+    target.style.transform = `perspective(${perspective}px) rotateX(${(-y * max).toFixed(2)}deg) rotateY(${(x * max).toFixed(2)}deg) scale(${scale})`;
+    if (!glare) return;
     glare.style.opacity = '1';
     glare.style.background = `radial-gradient(circle at ${((x + 0.5) * 100).toFixed(1)}% ${((y + 0.5) * 100).toFixed(1)}%, rgba(255,255,255,0.22), rgba(91,191,98,0.08) 35%, transparent 60%)`;
   };
-  const onLeave = () => { target.style.transform = ''; glare.style.opacity = '0'; };
+  const onLeave = () => { target.style.transform = ''; if (glare) glare.style.opacity = '0'; };
   el.addEventListener('pointermove', onMove);
   el.addEventListener('pointerleave', onLeave);
   return () => {
@@ -80,7 +83,7 @@ export function attachTilt(el, { max = 8, perspective = 900 } = {}) {
     el.removeEventListener('pointerleave', onLeave);
     target.style.transform = '';
     target.style.transition = '';
-    glare.remove();
+    glare?.remove();
   };
 }
 

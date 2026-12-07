@@ -22,7 +22,7 @@ function aboutMotion(gsap, ScrollTrigger, root) {
     const photo = q('[data-m="about-img"]');
     gsap.fromTo(photo, { rotateY: 55, rotateX: 10, z: -520, x: 140, scale: 0.8, opacity: 0.2 }, { rotateY: 0, rotateX: 0, z: 0, x: 0, scale: 1, opacity: 1, ease: 'none', scrollTrigger: { trigger: photo, start: 'top 100%', end: 'center 50%', scrub: 0.9 } });
     gsap.to(photo.querySelector('img'), { yPercent: -12, scale: 1.15, ease: 'none', scrollTrigger: { trigger: photo, start: 'top bottom', end: 'bottom top', scrub: true } });
-    cleanups.push(attachTilt(photo, { max: 16 }));
+    cleanups.push(attachTilt(photo, { max: 16, scale: 1.12, glare: true }));
     // Value cards deal out like playing cards.
     gsap.from(qa('.grid-3 .card'), { rotateY: (i) => [-50, 0, 50][i % 3], rotateX: 40, z: -600, y: 160, opacity: 0, stagger: 0.15, ease: 'back.out(1.3)', scrollTrigger: { trigger: q('.grid-3'), start: 'top 95%', end: 'top 40%', scrub: 0.9 } });
     // Facts card flips up.

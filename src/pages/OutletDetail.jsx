@@ -34,7 +34,7 @@ function outletMotion(gsap, ScrollTrigger, root) {
     gsap.from(qa('.gallery__item'), { rotateX: 85, rotateY: (i) => (i % 2 ? 30 : -30), z: -500, y: 120, opacity: 0, stagger: 0.07, ease: 'back.out(1.3)', scrollTrigger: { trigger: q('.gallery'), start: 'top 95%', end: 'top 35%', scrub: 0.9 } });
     // Price card swings toward the viewer.
     gsap.from(q('.price-card'), { rotateY: -70, z: -350, x: 120, opacity: 0, ease: 'none', scrollTrigger: { trigger: q('.price-card'), start: 'top 100%', end: 'top 55%', scrub: 0.8 } });
-    qa('.gallery__item').forEach((el) => cleanups.push(attachTilt(el, { max: 18 })));
+    qa('.gallery__item').forEach((el) => cleanups.push(attachTilt(el, { max: 18, scale: 1.12, glare: true })));
   });
   return () => { cleanups.forEach((fn) => fn()); mm.revert(); };
 }
